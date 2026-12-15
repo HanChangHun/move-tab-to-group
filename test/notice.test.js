@@ -95,16 +95,15 @@ test('an upgrade on a ready workspace preserves unrelated settings', async () =>
 	assert.deepEqual(state.data.custom, settings.custom);
 });
 
-test('a vault that already handled the 1.1.0 notice stays silent on upgrade', async () => {
+test('a vault that already handled the vertical moves notice stays silent on upgrade', async () => {
 	const { load, notices } = vault({ verticalMovesNoticeHandled: true });
 	await load();
 	await load();
 	assert.deepEqual(notices, []);
 });
 
-test('later releases do not announce the vertical moves update', async () => {
+test('releases after 1.1.x do not announce the vertical moves update', async () => {
 	const { load, notices } = vault();
-	await load({ version: '1.1.2' });
 	await load({ version: '1.2.0' });
 	assert.deepEqual(notices, []);
 });

@@ -17,7 +17,7 @@ class MoveTabToGroup extends Plugin {
 			if (key) command.hotkeys = [{ modifiers: ['Ctrl', 'Alt', 'Shift'], key }];
 			this.addCommand(command);
 		}
-		if (this.manifest?.version === '1.1.1') return this.announceVerticalMoves();
+		if (this.manifest?.version?.startsWith('1.1.')) return this.announceVerticalMoves();
 	}
 
 	async announceVerticalMoves() {
@@ -72,7 +72,7 @@ class MoveTabToGroup extends Plugin {
 		group.removeChild(leaf);
 		leaf.setDimension?.(null);
 		if (target) {
-			target.insertChild(step < 0 ? target.children.length : 0, leaf);
+			target.insertChild(target.children.length, leaf);
 			target.selectTab(leaf);
 		} else {
 			ws.splitLeaf(group, leaf, axis, step < 0);

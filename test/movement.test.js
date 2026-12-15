@@ -88,7 +88,7 @@ for (const [id, layout, axis, before] of [
 	['up', rows, 'horizontal', true],
 	['down', rows, 'horizontal', false],
 ]) {
-	test(id + ' moves the same tab to the near end of an existing group', () => {
+	test(id + ' appends the same tab to the end of an existing group', () => {
 		const from = tabs('A', 'B', 'C');
 		const to = tabs('D', 'E');
 		const leaf = from.children[1];
@@ -96,11 +96,23 @@ for (const [id, layout, axis, before] of [
 		const { workspace, run } = setup(leaf);
 		run(id);
 		assert.deepEqual(names(from), ['A', 'C']);
-		assert.deepEqual(names(to), before ? ['D', 'E', 'B'] : ['B', 'D', 'E']);
+		assert.deepEqual(names(to), ['D', 'E', 'B']);
 		assert.equal(leaf.parent, to);
 		assert.equal(to.selected, leaf);
 		assert.equal(workspace.focused, leaf);
 		assert.equal(workspace.split, undefined);
+	});
+
+	test(id + ' keeps tabs in the order they were moved', () => {
+		const from = tabs('A', 'B', 'E');
+		const to = tabs('C', 'D');
+		const [first, second] = from.children;
+		layout(...(before ? [to, from] : [from, to]));
+		setup(first).run(id);
+		setup(second).run(id);
+		assert.deepEqual(names(from), ['E']);
+		assert.deepEqual(names(to), ['C', 'D', 'A', 'B']);
+		assert.equal(to.selected, second);
 	});
 
 	test(id + ' creates a group on the requested side at an edge', () => {
@@ -141,7 +153,7 @@ test('right climbs out of a row and chooses the leftmost column, then top group'
 	const target = tabs('B');
 	columns(rows(tabs('C'), from), columns(rows(target, tabs('D')), tabs('E')));
 	setup(from.children[0]).run('right');
-	assert.deepEqual(names(target), ['A', 'B']);
+	assert.deepEqual(names(target), ['B', 'A']);
 });
 
 function positioned(name, left, top, width = 100, height = 100) {
@@ -156,7 +168,7 @@ test('down picks the aligned column in a grid', () => {
 	const target = positioned('B', 100, 100);
 	rows(columns(positioned('C', 0, 0), from), columns(positioned('D', 0, 100), target));
 	setup(from.children[0]).run('down');
-	assert.deepEqual(names(target), ['A', 'B']);
+	assert.deepEqual(names(target), ['B', 'A']);
 });
 
 test('left picks the aligned row in a grid', () => {

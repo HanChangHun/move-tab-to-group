@@ -4,9 +4,9 @@ Use the keyboard to move the active tab left, right, up, or down in Obsidian. Th
 
 [Install in Obsidian](https://community.obsidian.md/plugins/move-tab-to-group) · Desktop only
 
-![The Kyoto tab joins Itinerary on the right, moves into a new group below, then returns to its starting group by moving up and left.](docs/how-it-works.svg)
+![Kyoto moves to the right of Itinerary, splits into a new group below, then moves up and left to return to its starting group.](docs/how-it-works.svg)
 
-Move **Kyoto** to the right and it joins **Itinerary**. Move it down and you can read both notes at once.
+Move **Kyoto** to the right and it appears after **Itinerary**. Move it down and you can read both notes at once.
 
 ## Try it with two notes
 
@@ -19,18 +19,19 @@ Move **Kyoto** to the right and it joins **Itinerary**. Move it down and you can
 
 Search for `Move tab to` in the command palette to run a command or in **Settings → Hotkeys** to change its shortcut.
 
-| Command | Tab position | Default hotkey |
-| --- | --- | --- |
-| **Move tab to left group** | Last tab | Unassigned |
-| **Move tab to right group** | First tab | Unassigned |
-| **Move tab to group above** | Last tab | `Ctrl+Alt+Shift+↑` |
-| **Move tab to group below** | First tab | `Ctrl+Alt+Shift+↓` |
+| Command | Default hotkey |
+| --- | --- |
+| **Move tab to left group** | Unassigned |
+| **Move tab to right group** | Unassigned |
+| **Move tab to group above** | `Ctrl+Alt+Shift+↑` |
+| **Move tab to group below** | `Ctrl+Alt+Shift+↓` |
 
 The demo uses `Ctrl+Alt+←` and `Ctrl+Alt+→` for left and right. On Windows and Linux, these shortcuts may already be assigned to **Navigate back** and **Navigate forward**.
 
 ## How tabs move
 
-- If a group already exists in that direction, your tab joins it. Even a lone tab can move this way.
+- In every direction, your tab goes to the far right of the destination group. Move several tabs there and they stay in the order you moved them.
+- Even the last tab in a group can join an existing group.
 - At the edge of the workspace, a move creates a new group only if another tab can stay behind.
 - In a grid, the plugin uses the center of your current group to pick a neighbor. Moving up from the bottom right takes you to the top right. Ties go to the topmost or leftmost group.
 - Moves stay within the current window, including popout windows. Sidebar tabs stay in place.

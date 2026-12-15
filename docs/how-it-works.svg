@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="542" viewBox="0 0 960 542" role="img" aria-labelledby="title desc">
 <title id="title">Move Tab to Group in Obsidian</title>
-<desc id="desc">The Kyoto tab moves right into an existing tab group, splits into a new group below, rejoins the group above, and returns to the left. Up and down use the default hotkeys. Left and right use custom hotkeys.</desc>
+<desc id="desc">Kyoto moves to the end of the right group after Itinerary, splits into a new group below, rejoins Itinerary above, and returns to the left after Packing. Up and down use the default hotkeys. Left and right use custom hotkeys.</desc>
 <defs>
 <linearGradient id="back" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0.000" stop-color="#201e2b"/><stop offset="0.500" stop-color="#15141c"/><stop offset="1.000" stop-color="#100f16"/></linearGradient>
 <linearGradient id="tab" x2=".4" y2="1"><stop offset="0.000" stop-color="#9472f8"/><stop offset="1.000" stop-color="#7148d7"/></linearGradient>
@@ -56,8 +56,6 @@
 #showRight{animation:showRight 12s cubic-bezier(.42,0,.58,1) infinite}
 @keyframes rightSelection{0%{opacity:1}11.833%{opacity:1}13.917%{opacity:0}31.917%{opacity:0}33.417%{opacity:1}61.417%{opacity:1}63.333%{opacity:0}82.583%{opacity:0}84.167%{opacity:1}100%{opacity:1}}
 #rightSelection{animation:rightSelection 12s cubic-bezier(.42,0,.58,1) infinite}
-@keyframes otherTab{0%{transform:translate(8px,6px)}6.667%{transform:translate(8px,6px)}12.75%{transform:translate(158px,6px)}32.5%{transform:translate(158px,6px)}38%{transform:translate(8px,6px)}100%{transform:translate(8px,6px)}}
-#otherTab{animation:otherTab 12s cubic-bezier(.42,0,.58,1) infinite}
 @keyframes plusRight{0%{transform:translate(180px,0px)}5.25%{transform:translate(180px,0px)}11.25%{transform:translate(330px,0px)}32.75%{transform:translate(330px,0px)}39%{transform:translate(180px,0px)}55.417%{transform:translate(180px,0px)}61.25%{transform:translate(330px,0px)}82.833%{transform:translate(330px,0px)}88.417%{transform:translate(180px,0px)}100%{transform:translate(180px,0px)}}
 #plusRight{animation:plusRight 12s cubic-bezier(.42,0,.58,1) infinite}
 @keyframes miniPage{0%{opacity:0}35.167%{opacity:0}37.417%{opacity:1}57.833%{opacity:1}59.583%{opacity:0}100%{opacity:0}}
@@ -66,9 +64,9 @@
 #lowerPane{animation:lowerPane 12s cubic-bezier(.42,0,.58,1) infinite}
 @keyframes shadow{0%{opacity:0}6.5%{opacity:0}8.5%{opacity:1}12.5%{opacity:1}14.583%{opacity:0}31.5%{opacity:0}33.5%{opacity:1}37.5%{opacity:1}39.583%{opacity:0}56.5%{opacity:0}58.5%{opacity:1}62.5%{opacity:1}64.583%{opacity:0}81.5%{opacity:0}83.5%{opacity:1}87.5%{opacity:1}89.583%{opacity:0}100%{opacity:0}}
 #shadow{animation:shadow 12s cubic-bezier(.42,0,.58,1) infinite}
-@keyframes lift{0%{transform:translate(0px,0px)}6.5%{transform:translate(0px,0px)}10.542%{transform:translate(0px,30px)}14.583%{transform:translate(0px,0px)}31.5%{transform:translate(0px,0px)}35.542%{transform:translate(22px,0px)}39.583%{transform:translate(0px,0px)}56.5%{transform:translate(0px,0px)}60.542%{transform:translate(27px,0px)}64.583%{transform:translate(0px,0px)}81.5%{transform:translate(0px,0px)}85.542%{transform:translate(0px,39px)}89.583%{transform:translate(0px,0px)}100%{transform:translate(0px,0px)}}
+@keyframes lift{0%{transform:translate(0px,0px)}6.5%{transform:translate(0px,0px)}10.542%{transform:translate(0px,39px)}14.583%{transform:translate(0px,0px)}31.5%{transform:translate(0px,0px)}35.542%{transform:translate(27px,0px)}39.583%{transform:translate(0px,0px)}56.5%{transform:translate(0px,0px)}60.542%{transform:translate(27px,0px)}64.583%{transform:translate(0px,0px)}81.5%{transform:translate(0px,0px)}85.542%{transform:translate(0px,39px)}89.583%{transform:translate(0px,0px)}100%{transform:translate(0px,0px)}}
 #lift{animation:lift 12s cubic-bezier(.42,0,.58,1) infinite}
-@keyframes flight{0%{transform:translate(158px,6px)}6.5%{transform:translate(158px,6px)}14.583%{transform:translate(440px,6px)}31.5%{transform:translate(440px,6px)}39.583%{transform:translate(440px,221px)}56.5%{transform:translate(440px,221px)}64.583%{transform:translate(590px,6px)}81.5%{transform:translate(590px,6px)}89.583%{transform:translate(158px,6px)}100%{transform:translate(158px,6px)}}
+@keyframes flight{0%{transform:translate(158px,6px)}6.5%{transform:translate(158px,6px)}14.583%{transform:translate(590px,6px)}31.5%{transform:translate(590px,6px)}39.583%{transform:translate(440px,221px)}56.5%{transform:translate(440px,221px)}64.583%{transform:translate(590px,6px)}81.5%{transform:translate(590px,6px)}89.583%{transform:translate(158px,6px)}100%{transform:translate(158px,6px)}}
 #flight{animation:flight 12s cubic-bezier(.42,0,.58,1) infinite}
 }
 </style>
