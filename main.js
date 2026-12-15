@@ -1,6 +1,6 @@
 'use strict';
 
-const { Plugin, WorkspaceTabs, WorkspaceSplit } = require('obsidian');
+const { Notice, Plugin, WorkspaceTabs, WorkspaceSplit } = require('obsidian');
 
 // Obsidian names splits by the divider, so a horizontal split stacks groups.
 const moves = [
@@ -15,6 +15,38 @@ class MoveTabToGroup extends Plugin {
 		for (const { id, name, axis, step } of moves) {
 			this.addCommand({ id, name, callback: () => this.move(axis, step) });
 		}
+		if (this.manifest?.version === '1.1.0') return this.announceVerticalMoves();
+	}
+
+	async announceVerticalMoves() {
+		// 1.0.0 saved no version. Obsidian keeps the ID enabled during an update
+		// but only adds it after onload on first enable. Check before awaiting.
+		const wasEnabled = this.app.plugins?.enabledPlugins?.has?.(this.manifest.id);
+		try {
+			const data = await this.loadData();
+			if (data === undefined || data?.verticalMovesNoticeHandled) return;
+
+			// Mark fresh installs too, so the next startup stays silent. If the
+			// vault cannot persist the flag, avoid showing a recurring notice.
+			await this.saveData({ ...data, verticalMovesNoticeHandled: true });
+			if (!wasEnabled || !(await this.loadData())?.verticalMovesNoticeHandled) return;
+		} catch {
+			// A settings I/O failure must not disable tab movement.
+			return;
+		}
+
+		let unloaded = false;
+		this.register(() => { unloaded = true; });
+		this.app.workspace.onLayoutReady(() => {
+			if (unloaded) return;
+			const message = document.createDocumentFragment();
+			const title = document.createElement('strong');
+			title.textContent = 'Move Tab to Group v1.1.0';
+			message.append(title, document.createElement('br'),
+				'You can now move tabs up and down!', document.createElement('br'),
+				'Assign shortcuts in Settings → Hotkeys.');
+			new Notice(message, 5000);
+		});
 	}
 
 	move(axis, step) {
