@@ -1,42 +1,46 @@
 # Move Tab to Group
 
-Move the active tab left, right, up, or down in Obsidian without reaching for the mouse. The same tab stays focused and keeps its navigation history.
+Use the keyboard to move the active tab left, right, up, or down in Obsidian. The tab stays focused and keeps its navigation history.
 
-Already working in two panes? Send a tab to the other pane without opening a third. At the edge of the workspace, the same command creates a new group if another tab can stay behind.
+[Install in Obsidian](https://community.obsidian.md/plugins/move-tab-to-group) · Desktop only
 
-![Moving B right puts it before D in the existing group, or creates a new group for B if there is no group on the right.](docs/how-it-works.svg)
+![The Kyoto tab joins Itinerary on the right, moves into a new group below, then returns to its starting group by moving up and left.](docs/how-it-works.svg)
 
-## Commands
+Move **Kyoto** to the right and it joins **Itinerary**. Move it down and you can read both notes at once. The demo uses [custom hotkeys](#commands-and-hotkeys).
 
-Open the command palette and search for `Move tab to`.
+## Try it with two notes
 
-| Command | Where the tab goes |
-| --- | --- |
-| **Move tab to left group** | Last tab in the group on the left |
-| **Move tab to right group** | First tab in the group on the right |
-| **Move tab to group above** | Last tab in the group above |
-| **Move tab to group below** | First tab in the group below |
+1. In **Settings → Community plugins → Browse**, find **Move Tab to Group**. Install and enable it.
+2. Start with a single tab group and open two notes in separate tabs.
+3. Open the command palette and run **Move tab to group below** to see one note above the other.
+4. Run **Move tab to group above** to bring both tabs back together.
 
-- A lone tab can join an existing group. If there's no group in that direction, it stays put.
-- In a grid, moves follow the center of the current group. For example, moving up from the bottom right targets the top right. Ties go to the topmost or leftmost group.
-- Moves stay in the current window, including popout windows. Sidebar tabs stay in place.
+## Commands and hotkeys
 
-## Hotkeys
+Search for `Move tab to` in the command palette or in **Settings → Hotkeys**. No hotkeys are assigned by default.
 
-No hotkeys are assigned by default. In **Settings → Hotkeys**, search for `Move tab to` and assign the shortcuts you prefer.
+| Command | Tab position | Example hotkey |
+| --- | --- | --- |
+| **Move tab to left group** | Last tab | `Ctrl+Alt+←` |
+| **Move tab to right group** | First tab | `Ctrl+Alt+→` |
+| **Move tab to group above** | Last tab | `Ctrl+Alt+Shift+↑` |
+| **Move tab to group below** | First tab | `Ctrl+Alt+Shift+↓` |
 
-For example, use `Ctrl+Alt+←` and `Ctrl+Alt+→` for left and right, and `Ctrl+Alt+Shift+↑` and `Ctrl+Alt+Shift+↓` for up and down. On Windows and Linux, the first two shortcuts may already be assigned to **Navigate back** and **Navigate forward**.
+On Windows and Linux, `Ctrl+Alt+←` and `Ctrl+Alt+→` may already be assigned to **Navigate back** and **Navigate forward**.
 
-## Installation
+## How tabs move
 
-[Open the plugin in the Obsidian community directory](https://community.obsidian.md/plugins/move-tab-to-group) or search for **Move Tab to Group** under **Settings → Community plugins → Browse**. Install and enable it.
+- If a group already exists in that direction, your tab joins it. Even a lone tab can move this way.
+- At the edge of the workspace, a move creates a new group only if another tab can stay behind.
+- In a grid, the plugin uses the center of your current group to pick a neighbor. Moving up from the bottom right takes you to the top right. Ties go to the topmost or leftmost group.
+- Moves stay within the current window, including popout windows. Sidebar tabs stay in place.
 
-For manual installation, download `main.js` and `manifest.json` from the [latest release](https://github.com/HanChangHun/move-tab-to-group/releases/latest) and put them in `<vault>/.obsidian/plugins/move-tab-to-group/`.
+## Manual installation
 
-## Compatibility
+Download `main.js` and `manifest.json` from the [latest release](https://github.com/HanChangHun/move-tab-to-group/releases/latest). Put both files in `<vault>/.obsidian/plugins/move-tab-to-group/` and enable the plugin in **Settings → Community plugins**.
 
-Desktop only. Moving an open tab relies on internal workspace methods. Tested on Obsidian 1.15.1. If an update breaks tab movement, please [open an issue](https://github.com/HanChangHun/move-tab-to-group/issues) with your Obsidian version, starting layout, and the command you ran.
+## Compatibility and support
 
-## License
+Tested on Obsidian 1.15.1. The plugin uses internal workspace methods that may change in future versions. If a move goes wrong, please [open an issue](https://github.com/HanChangHun/move-tab-to-group/issues) with your Obsidian version, starting layout, and the command you ran.
 
-[MIT](LICENSE)
+[MIT license](LICENSE) · [Star on GitHub](https://github.com/HanChangHun/move-tab-to-group)
