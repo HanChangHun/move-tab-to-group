@@ -1,9 +1,9 @@
 {
 	"id": "move-tab-to-group",
 	"name": "Move Tab to Group",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"minAppVersion": "1.5.0",
-	"description": "Move the active tab into the tab group on its left or right. If there is no group on that side, a new one is split off for it.",
+	"description": "Move the active tab left, right, up, or down between tab groups. Split off a new group at the edge when other tabs remain.",
 	"author": "Changhun Han",
 	"authorUrl": "https://github.com/HanChangHun",
 	"isDesktopOnly": true

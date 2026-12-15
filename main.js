@@ -1,80 +1,106 @@
 'use strict';
-// Move Tab to Group
-// Sends the active tab into the neighboring tab group in one keypress. When no group exists
-// on that side, a new one is created there with the tab. Relies on undocumented workspace internals (parent.children,
-// removeChild, insertChild, selectTab, splitLeaf); verified on Obsidian 1.13.7.
 
 const { Plugin, WorkspaceTabs, WorkspaceSplit } = require('obsidian');
 
+// Obsidian names splits by the divider, so a horizontal split stacks groups.
+const moves = [
+	{ id: 'left',  name: 'Move tab to left group',  axis: 'vertical',   step: -1 },
+	{ id: 'right', name: 'Move tab to right group', axis: 'vertical',   step:  1 },
+	{ id: 'up',    name: 'Move tab to group above', axis: 'horizontal', step: -1 },
+	{ id: 'down',  name: 'Move tab to group below', axis: 'horizontal', step:  1 },
+];
+
 class MoveTabToGroup extends Plugin {
 	onload() {
-		this.addCommand({
-			id: 'left',
-			name: 'Move tab to left group',
-			callback: () => this.move(-1),
-		});
-		this.addCommand({
-			id: 'right',
-			name: 'Move tab to right group',
-			callback: () => this.move(1),
-		});
+		for (const { id, name, axis, step } of moves) {
+			this.addCommand({ id, name, callback: () => this.move(axis, step) });
+		}
 	}
 
-	move(dir) {
+	move(axis, step) {
 		const ws = this.app.workspace;
-		// Most recently active leaf in the main area or a popout window; sidebars are excluded.
+		// The most recent editor can be in a popout. Exclude sidebar tabs.
 		const leaf = ws.getMostRecentLeaf();
-		if (!leaf) return;
-		const group = leaf.parent;
-		if (!(group instanceof WorkspaceTabs) || !Array.isArray(group.children)) return;
+		const group = leaf?.parent;
+		if (!(group instanceof WorkspaceTabs) || !Array.isArray(group.children) || !group.children.includes(leaf)) return;
 
-		const target = findNeighbourGroup(group, dir);
+		// Check the undocumented workspace methods before detaching the live tab.
+		const target = findNeighbourGroup(group, axis, step);
+		if (target === undefined || typeof group.removeChild !== 'function') return;
 		if (target) {
-			group.removeChild(leaf);
-			leaf.setDimension?.(null);
-			target.insertChild(dir < 0 ? target.children.length : 0, leaf);
-			target.selectTab?.(leaf);
+			if (!Array.isArray(target.children) || typeof target.insertChild !== 'function'
+				|| typeof target.selectTab !== 'function') return;
+		} else if (group.children.length < 2 || typeof ws.splitLeaf !== 'function') {
+			// Splitting off the only tab would recreate the same layout.
+			return;
+		}
+
+		group.removeChild(leaf);
+		leaf.setDimension?.(null);
+		if (target) {
+			target.insertChild(step < 0 ? target.children.length : 0, leaf);
+			target.selectTab(leaf);
 		} else {
-			// A lone tab moved into a fresh group on the same side would only recreate the current layout.
-			if (group.children.length < 2 || typeof ws.splitLeaf !== 'function') return;
-			group.removeChild(leaf);
-			leaf.setDimension?.(null);
-			// splitLeaf wraps the detached leaf in a new tab group next to `group`; `before` selects the left side.
-			ws.splitLeaf(group, leaf, 'vertical', dir < 0);
+			ws.splitLeaf(group, leaf, axis, step < 0);
 		}
 		ws.setActiveLeaf(leaf, { focus: true });
 		ws.requestResize?.();
 	}
 }
 
-// Walk up the split tree until a side-by-side split has a sibling in the requested direction,
-// then descend into that sibling to the tab group nearest to where we came from.
-function findNeighbourGroup(group, dir) {
-	const root = group.getRoot();
+// A null target means we reached the edge. An invalid tree returns undefined
+// so a stale parent or an unexpected Obsidian layout cannot trigger a split.
+function findNeighbourGroup(group, axis, step) {
+	const root = group.getContainer?.() ?? group.getRoot();
+	if (!(root instanceof WorkspaceSplit)) return;
 	let node = group;
-	let parent = node.parent;
-	while (parent instanceof WorkspaceSplit && Array.isArray(parent.children)) {
-		if (parent.direction !== 'horizontal') {
-			const sibling = parent.children[parent.children.indexOf(node) + dir];
-			if (sibling) return edgeGroup(sibling, dir);
+	while (node !== root) {
+		const parent = node.parent;
+		if (!(parent instanceof WorkspaceSplit) || !Array.isArray(parent.children)) return;
+		const index = parent.children.indexOf(node);
+		if (index < 0) return;
+		if (parent.direction === axis) {
+			const sibling = parent.children[index + step];
+			if (sibling) return edgeGroup(sibling, group, axis, step);
 		}
-		if (parent === root) break;
 		node = parent;
-		parent = node.parent;
 	}
 	return null;
 }
 
-function edgeGroup(node, dir) {
-	while (node && !(node instanceof WorkspaceTabs)) {
+// Follow the facing edge of a nested split. Across the other axis, stay
+// aligned with the source (e.g. bottom right -> top right in a 2x2 layout).
+function edgeGroup(node, source, axis, step) {
+	while (node instanceof WorkspaceSplit) {
 		const children = node.children;
-		if (!Array.isArray(children) || children.length === 0) return null;
-		const sideBySide = node.direction !== 'horizontal';
-		node = sideBySide && dir > 0 ? children[0]
-			: sideBySide ? children[children.length - 1]
-			: children[0];
+		if (!Array.isArray(children) || !children.length) return;
+		if (node.direction === axis) {
+			node = children[step > 0 ? 0 : children.length - 1];
+		} else {
+			node = alignedChild(children, source, axis);
+		}
 	}
-	return node || null;
+	if (node instanceof WorkspaceTabs) return node;
+}
+
+function alignedChild(children, source, axis) {
+	const [start, size] = axis === 'horizontal' ? ['left', 'width'] : ['top', 'height'];
+	const rect = source.containerEl?.getBoundingClientRect?.();
+	if (!rect?.[size]) return children[0];
+	const center = rect[start] + rect[size] / 2;
+	let best = children[0];
+	let distance = Infinity;
+	for (const child of children) {
+		const box = child.containerEl?.getBoundingClientRect?.();
+		if (!box?.[size]) continue;
+		const gap = Math.max(box[start] - center, center - box[start] - box[size], 0);
+		// Keep the topmost or leftmost child on ties.
+		if (gap < distance) {
+			best = child;
+			distance = gap;
+		}
+	}
+	return best;
 }
 
 module.exports = MoveTabToGroup;
