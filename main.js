@@ -6,16 +6,18 @@ const { Notice, Plugin, WorkspaceTabs, WorkspaceSplit } = require('obsidian');
 const moves = [
 	{ id: 'left',  name: 'Move tab to left group',  axis: 'vertical',   step: -1 },
 	{ id: 'right', name: 'Move tab to right group', axis: 'vertical',   step:  1 },
-	{ id: 'up',    name: 'Move tab to group above', axis: 'horizontal', step: -1 },
-	{ id: 'down',  name: 'Move tab to group below', axis: 'horizontal', step:  1 },
+	{ id: 'up',    name: 'Move tab to group above', axis: 'horizontal', step: -1, key: 'ArrowUp' },
+	{ id: 'down',  name: 'Move tab to group below', axis: 'horizontal', step:  1, key: 'ArrowDown' },
 ];
 
 class MoveTabToGroup extends Plugin {
 	onload() {
-		for (const { id, name, axis, step } of moves) {
-			this.addCommand({ id, name, callback: () => this.move(axis, step) });
+		for (const { id, name, axis, step, key } of moves) {
+			const command = { id, name, callback: () => this.move(axis, step) };
+			if (key) command.hotkeys = [{ modifiers: ['Ctrl', 'Alt', 'Shift'], key }];
+			this.addCommand(command);
 		}
-		if (this.manifest?.version === '1.1.0') return this.announceVerticalMoves();
+		if (this.manifest?.version === '1.1.1') return this.announceVerticalMoves();
 	}
 
 	async announceVerticalMoves() {
@@ -41,10 +43,10 @@ class MoveTabToGroup extends Plugin {
 			if (unloaded) return;
 			const message = document.createDocumentFragment();
 			const title = document.createElement('strong');
-			title.textContent = 'Move Tab to Group v1.1.0';
+			title.textContent = this.manifest.name + ' v' + this.manifest.version;
 			message.append(title, document.createElement('br'),
 				'You can now move tabs up and down!', document.createElement('br'),
-				'Assign shortcuts in Settings → Hotkeys.');
+				'Ctrl+Alt+Shift+↑ / ↓ (default hotkeys)');
 			new Notice(message, 5000);
 		});
 	}

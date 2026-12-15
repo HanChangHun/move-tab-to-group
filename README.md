@@ -6,27 +6,27 @@ Use the keyboard to move the active tab left, right, up, or down in Obsidian. Th
 
 ![The Kyoto tab joins Itinerary on the right, moves into a new group below, then returns to its starting group by moving up and left.](docs/how-it-works.svg)
 
-Move **Kyoto** to the right and it joins **Itinerary**. Move it down and you can read both notes at once. The demo uses [custom hotkeys](#commands-and-hotkeys).
+Move **Kyoto** to the right and it joins **Itinerary**. Move it down and you can read both notes at once.
 
 ## Try it with two notes
 
 1. In **Settings → Community plugins → Browse**, find **Move Tab to Group**. Install and enable it.
 2. Start with a single tab group and open two notes in separate tabs.
-3. Open the command palette and run **Move tab to group below** to see one note above the other.
-4. Run **Move tab to group above** to bring both tabs back together.
+3. Press `Ctrl+Alt+Shift+↓` to see one note above the other.
+4. Press `Ctrl+Alt+Shift+↑` to bring both tabs back together.
 
 ## Commands and hotkeys
 
-Search for `Move tab to` in the command palette or in **Settings → Hotkeys**. No hotkeys are assigned by default.
+Search for `Move tab to` in the command palette to run a command or in **Settings → Hotkeys** to change its shortcut.
 
-| Command | Tab position | Example hotkey |
+| Command | Tab position | Default hotkey |
 | --- | --- | --- |
-| **Move tab to left group** | Last tab | `Ctrl+Alt+←` |
-| **Move tab to right group** | First tab | `Ctrl+Alt+→` |
+| **Move tab to left group** | Last tab | Unassigned |
+| **Move tab to right group** | First tab | Unassigned |
 | **Move tab to group above** | Last tab | `Ctrl+Alt+Shift+↑` |
 | **Move tab to group below** | First tab | `Ctrl+Alt+Shift+↓` |
 
-On Windows and Linux, `Ctrl+Alt+←` and `Ctrl+Alt+→` may already be assigned to **Navigate back** and **Navigate forward**.
+The demo uses `Ctrl+Alt+←` and `Ctrl+Alt+→` for left and right. On Windows and Linux, these shortcuts may already be assigned to **Navigate back** and **Navigate forward**.
 
 ## How tabs move
 

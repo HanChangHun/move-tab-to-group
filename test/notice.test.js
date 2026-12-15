@@ -6,7 +6,7 @@ const { test } = require('node:test');
 const { compileFunction } = require('node:vm');
 
 const source = readFileSync(require.resolve('../main.js'), 'utf8');
-const manifest = { id: 'move-tab-to-group', name: 'Move Tab to Group', version: '1.1.0' };
+const manifest = require('../manifest.json');
 
 // Keep the rendered text, independent of the notice's markup.
 function element() {
@@ -70,7 +70,7 @@ test('first enable stays silent, including on subsequent startups', async () => 
 	assert.deepEqual(notices, []);
 });
 
-test('an upgrade shows a five-second tip exactly once after the layout is ready', async () => {
+test('a direct upgrade from 1.0.0 shows the new defaults once after the layout is ready', async () => {
 	const { load, notices } = vault();
 	const layout = await load({ ready: false });
 	assert.deepEqual(notices, []);
@@ -78,9 +78,9 @@ test('an upgrade shows a five-second tip exactly once after the layout is ready'
 	assert.equal(notices.length, 1);
 	const [{ text, duration }] = notices;
 	assert.equal(duration, 5000);
-	assert.ok(text.includes('Move Tab to Group v1.1.0'));
+	assert.ok(text.includes('Move Tab to Group v' + manifest.version));
 	assert.ok(text.includes('You can now move tabs up and down!'));
-	assert.ok(text.includes('Assign shortcuts in Settings → Hotkeys.'));
+	assert.ok(text.includes('Ctrl+Alt+Shift+↑ / ↓'));
 	await load();
 	await load({ enabled: false });
 	await load();
@@ -95,9 +95,16 @@ test('an upgrade on a ready workspace preserves unrelated settings', async () =>
 	assert.deepEqual(state.data.custom, settings.custom);
 });
 
-test('later releases do not announce the 1.1.0 update', async () => {
+test('a vault that already handled the 1.1.0 notice stays silent on upgrade', async () => {
+	const { load, notices } = vault({ verticalMovesNoticeHandled: true });
+	await load();
+	await load();
+	assert.deepEqual(notices, []);
+});
+
+test('later releases do not announce the vertical moves update', async () => {
 	const { load, notices } = vault();
-	await load({ version: '1.1.1' });
+	await load({ version: '1.1.2' });
 	await load({ version: '1.2.0' });
 	assert.deepEqual(notices, []);
 });

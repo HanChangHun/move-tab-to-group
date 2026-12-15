@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="542" viewBox="0 0 960 542" role="img" aria-labelledby="title desc">
 <title id="title">Move Tab to Group in Obsidian</title>
-<desc id="desc">The Kyoto tab moves right into an existing tab group, splits into a new group below, rejoins the group above, and returns to the left. The shortcuts shown are examples.</desc>
+<desc id="desc">The Kyoto tab moves right into an existing tab group, splits into a new group below, rejoins the group above, and returns to the left. Up and down use the default hotkeys. Left and right use custom hotkeys.</desc>
 <defs>
 <linearGradient id="back" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0.000" stop-color="#201e2b"/><stop offset="0.500" stop-color="#15141c"/><stop offset="1.000" stop-color="#100f16"/></linearGradient>
 <linearGradient id="tab" x2=".4" y2="1"><stop offset="0.000" stop-color="#9472f8"/><stop offset="1.000" stop-color="#7148d7"/></linearGradient>

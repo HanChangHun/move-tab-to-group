@@ -8,7 +8,7 @@ const { compileFunction } = require('node:vm');
 // Only model the workspace methods the commands use. All moves go through onload().
 class Plugin {
 	commands = new Map();
-	addCommand({ id, callback }) { this.commands.set(id, callback); }
+	addCommand(command) { this.commands.set(command.id, command); }
 }
 
 class WorkspaceSplit {
@@ -67,10 +67,20 @@ function setup(leaf) {
 	plugin.onload();
 	function run(id) {
 		assert.ok(plugin.commands.has(id), 'Missing command: ' + id);
-		plugin.commands.get(id)();
+		plugin.commands.get(id).callback();
 	}
 	return { workspace, run };
 }
+
+test('only vertical moves register default hotkeys', () => {
+	const plugin = new pluginModule.exports();
+	plugin.onload();
+	const modifiers = ['Ctrl', 'Alt', 'Shift'];
+	assert.deepEqual(plugin.commands.get('up').hotkeys, [{ modifiers, key: 'ArrowUp' }]);
+	assert.deepEqual(plugin.commands.get('down').hotkeys, [{ modifiers, key: 'ArrowDown' }]);
+	assert.equal(plugin.commands.get('left').hotkeys, undefined);
+	assert.equal(plugin.commands.get('right').hotkeys, undefined);
+});
 
 for (const [id, layout, axis, before] of [
 	['left', columns, 'vertical', true],
