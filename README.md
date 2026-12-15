@@ -21,12 +21,12 @@ Search for `Move tab to` in the command palette to run a command or in **Setting
 
 | Command | Default hotkey |
 | --- | --- |
-| **Move tab to left group** | Unassigned |
-| **Move tab to right group** | Unassigned |
+| **Move tab to left group** | `Ctrl+Alt+←` |
+| **Move tab to right group** | `Ctrl+Alt+→` |
 | **Move tab to group above** | `Ctrl+Alt+Shift+↑` |
 | **Move tab to group below** | `Ctrl+Alt+Shift+↓` |
 
-The demo uses `Ctrl+Alt+←` and `Ctrl+Alt+→` for left and right. On Windows and Linux, these shortcuts may already be assigned to **Navigate back** and **Navigate forward**.
+On **Windows and Linux**, Obsidian also uses `Ctrl+Alt+←` and `Ctrl+Alt+→` for **Navigate back** and **Navigate forward**. If those commands take priority, open **Settings → Hotkeys** and change either pair of shortcuts. For example, you can assign `Alt+←` and `Alt+→` to navigation if they're available.
 
 ## How tabs move
 

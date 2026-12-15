@@ -72,14 +72,15 @@ function setup(leaf) {
 	return { workspace, run };
 }
 
-test('only vertical moves register default hotkeys', () => {
+test('all moves use Ctrl+Alt and only vertical moves add Shift', () => {
 	const plugin = new pluginModule.exports();
 	plugin.onload();
-	const modifiers = ['Ctrl', 'Alt', 'Shift'];
-	assert.deepEqual(plugin.commands.get('up').hotkeys, [{ modifiers, key: 'ArrowUp' }]);
-	assert.deepEqual(plugin.commands.get('down').hotkeys, [{ modifiers, key: 'ArrowDown' }]);
-	assert.equal(plugin.commands.get('left').hotkeys, undefined);
-	assert.equal(plugin.commands.get('right').hotkeys, undefined);
+	const base = ['Ctrl', 'Alt'];
+	const shifted = [...base, 'Shift'];
+	assert.deepEqual(plugin.commands.get('left').hotkeys, [{ modifiers: base, key: 'ArrowLeft' }]);
+	assert.deepEqual(plugin.commands.get('right').hotkeys, [{ modifiers: base, key: 'ArrowRight' }]);
+	assert.deepEqual(plugin.commands.get('up').hotkeys, [{ modifiers: shifted, key: 'ArrowUp' }]);
+	assert.deepEqual(plugin.commands.get('down').hotkeys, [{ modifiers: shifted, key: 'ArrowDown' }]);
 });
 
 for (const [id, layout, axis, before] of [

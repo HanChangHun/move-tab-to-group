@@ -4,8 +4,8 @@ const { Notice, Plugin, WorkspaceTabs, WorkspaceSplit } = require('obsidian');
 
 // Obsidian names splits by the divider, so a horizontal split stacks groups.
 const moves = [
-	{ id: 'left',  name: 'Move tab to left group',  axis: 'vertical',   step: -1 },
-	{ id: 'right', name: 'Move tab to right group', axis: 'vertical',   step:  1 },
+	{ id: 'left',  name: 'Move tab to left group',  axis: 'vertical',   step: -1, key: 'ArrowLeft' },
+	{ id: 'right', name: 'Move tab to right group', axis: 'vertical',   step:  1, key: 'ArrowRight' },
 	{ id: 'up',    name: 'Move tab to group above', axis: 'horizontal', step: -1, key: 'ArrowUp' },
 	{ id: 'down',  name: 'Move tab to group below', axis: 'horizontal', step:  1, key: 'ArrowDown' },
 ];
@@ -13,9 +13,9 @@ const moves = [
 class MoveTabToGroup extends Plugin {
 	onload() {
 		for (const { id, name, axis, step, key } of moves) {
-			const command = { id, name, callback: () => this.move(axis, step) };
-			if (key) command.hotkeys = [{ modifiers: ['Ctrl', 'Alt', 'Shift'], key }];
-			this.addCommand(command);
+			const modifiers = ['Ctrl', 'Alt'];
+			if (id === 'up' || id === 'down') modifiers.push('Shift');
+			this.addCommand({ id, name, hotkeys: [{ modifiers, key }], callback: () => this.move(axis, step) });
 		}
 		if (this.manifest?.version?.startsWith('1.1.')) return this.announceVerticalMoves();
 	}
