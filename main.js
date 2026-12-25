@@ -53,6 +53,8 @@ class MoveTabToGroup extends Plugin {
 
 	move(axis, step) {
 		const ws = this.app.workspace;
+		// Right-to-left interface languages mirror side-by-side groups.
+		if (axis === 'vertical' && document.body.classList.contains('mod-rtl')) step = -step;
 		// The most recent editor can be in a popout. Exclude sidebar tabs.
 		const leaf = ws.getMostRecentLeaf();
 		const group = leaf?.parent;

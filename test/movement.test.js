@@ -38,6 +38,9 @@ class WorkspaceTabs {
 	selectTab(leaf) { this.selected = leaf; }
 }
 
+let rightToLeft = false;
+globalThis.document = { body: { classList: { contains: name => name === 'mod-rtl' && rightToLeft } } };
+
 const pluginModule = {};
 const source = readFileSync(require.resolve('../main.js'), 'utf8');
 compileFunction(source, ['require', 'module'])(name => {
@@ -81,6 +84,23 @@ test('all moves use Ctrl+Alt and only vertical moves add Shift', () => {
 	assert.deepEqual(plugin.commands.get('right').hotkeys, [{ modifiers: base, key: 'ArrowRight' }]);
 	assert.deepEqual(plugin.commands.get('up').hotkeys, [{ modifiers: shifted, key: 'ArrowUp' }]);
 	assert.deepEqual(plugin.commands.get('down').hotkeys, [{ modifiers: shifted, key: 'ArrowDown' }]);
+});
+
+test('left and right follow the screen in right-to-left languages', () => {
+	rightToLeft = true;
+	try {
+		const from = tabs('A', 'B', 'C');
+		const shownOnTheLeft = tabs('D');
+		columns(from, shownOnTheLeft);
+		setup(from.children[0]).run('left');
+		assert.deepEqual(names(shownOnTheLeft), ['D', 'A']);
+
+		const { workspace, run } = setup(from.children[0]);
+		run('right');
+		assert.equal(workspace.split.before, true);
+	} finally {
+		rightToLeft = false;
+	}
 });
 
 for (const [id, layout, axis, before] of [
