@@ -86,7 +86,7 @@ test('all moves use Ctrl+Alt and only vertical moves add Shift', () => {
 	assert.deepEqual(plugin.commands.get('down').hotkeys, [{ modifiers: shifted, key: 'ArrowDown' }]);
 });
 
-test('left and right follow the screen in right-to-left languages', () => {
+test('right-to-left languages mirror left and right, not up and down', () => {
 	rightToLeft = true;
 	try {
 		const from = tabs('A', 'B', 'C');
@@ -98,6 +98,12 @@ test('left and right follow the screen in right-to-left languages', () => {
 		const { workspace, run } = setup(from.children[0]);
 		run('right');
 		assert.equal(workspace.split.before, true);
+
+		const top = tabs('E', 'F');
+		const bottom = tabs('G');
+		rows(top, bottom);
+		setup(top.children[0]).run('down');
+		assert.deepEqual(names(bottom), ['G', 'E']);
 	} finally {
 		rightToLeft = false;
 	}
