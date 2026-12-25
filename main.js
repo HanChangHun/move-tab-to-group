@@ -13,8 +13,7 @@ const moves = [
 class MoveTabToGroup extends Plugin {
 	onload() {
 		for (const { id, name, axis, step, key } of moves) {
-			const modifiers = ['Ctrl', 'Alt'];
-			if (id === 'up' || id === 'down') modifiers.push('Shift');
+			const modifiers = axis === 'horizontal' ? ['Ctrl', 'Alt', 'Shift'] : ['Ctrl', 'Alt'];
 			this.addCommand({ id, name, hotkeys: [{ modifiers, key }], callback: () => this.move(axis, step) });
 		}
 		if (this.manifest?.version?.startsWith('1.1.')) return this.announceVerticalMoves();
