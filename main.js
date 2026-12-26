@@ -23,21 +23,24 @@ class MoveTabToGroup extends Plugin {
 		// 1.0.0 saved no version. Obsidian keeps the ID enabled during an update
 		// but only adds it after onload on first enable. Check before awaiting.
 		const wasEnabled = this.app.plugins?.enabledPlugins?.has?.(this.manifest.id);
+		// Unload can happen during any settings operation, even the first read.
+		let unloaded = false;
+		this.register(() => { unloaded = true; });
 		try {
 			const data = await this.loadData();
-			if (data === undefined || data?.verticalMovesNoticeHandled) return;
+			if (unloaded || data === undefined || data?.verticalMovesNoticeHandled) return;
 
 			// Mark fresh installs too, so the next startup stays silent. If the
 			// vault cannot persist the flag, avoid showing a recurring notice.
 			await this.saveData({ ...data, verticalMovesNoticeHandled: true });
-			if (!wasEnabled || !(await this.loadData())?.verticalMovesNoticeHandled) return;
+			if (unloaded || !wasEnabled) return;
+			const saved = await this.loadData();
+			if (unloaded || !saved?.verticalMovesNoticeHandled) return;
 		} catch {
 			// A settings I/O failure must not disable tab movement.
 			return;
 		}
 
-		let unloaded = false;
-		this.register(() => { unloaded = true; });
 		this.app.workspace.onLayoutReady(() => {
 			if (unloaded) return;
 			const message = document.createDocumentFragment();
@@ -52,6 +55,7 @@ class MoveTabToGroup extends Plugin {
 
 	move(axis, step) {
 		const ws = this.app.workspace;
+		if (typeof ws.getMostRecentLeaf !== 'function' || typeof ws.setActiveLeaf !== 'function') return;
 		// Right-to-left interface languages mirror side-by-side groups.
 		if (axis === 'vertical' && document.body.classList.contains('mod-rtl')) step = -step;
 		// The most recent editor can be in a popout. Exclude sidebar tabs.
@@ -86,50 +90,64 @@ class MoveTabToGroup extends Plugin {
 // A null target means we reached the edge. An invalid tree returns undefined
 // so a stale parent or an unexpected Obsidian layout cannot trigger a split.
 function findNeighbourGroup(group, axis, step) {
-	const root = group.getContainer?.() ?? group.getRoot();
+	// Obsidian's root lookup may itself follow the parent pointer.
+	if (!(group.parent instanceof WorkspaceSplit)) return;
+	const root = group.getContainer?.() ?? group.getRoot?.();
 	if (!(root instanceof WorkspaceSplit)) return;
+	// Remember the nearest sibling, but verify that the entire source path
+	// still belongs to this window before committing to the move.
+	let sibling;
 	let node = group;
+	const seen = new Set();
 	while (node !== root) {
+		if (seen.has(node)) return;
+		seen.add(node);
 		const parent = node.parent;
 		if (!(parent instanceof WorkspaceSplit) || !Array.isArray(parent.children)) return;
 		const index = parent.children.indexOf(node);
 		if (index < 0) return;
-		if (parent.direction === axis) {
-			const sibling = parent.children[index + step];
-			if (sibling) return edgeGroup(sibling, group, axis, step);
+		const next = index + step;
+		if (!sibling && parent.direction === axis && next >= 0 && next < parent.children.length) {
+			sibling = parent.children[next];
+			if (sibling === node || sibling?.parent !== parent) return;
 		}
 		node = parent;
 	}
-	return null;
+	return sibling ? edgeGroup(sibling, group, axis, step) : null;
 }
 
 // Follow the facing edge of a nested split. Across the other axis, stay
 // aligned with the source (e.g. bottom right -> top right in a 2x2 layout).
 function edgeGroup(node, source, axis, step) {
+	let sourceRect;
 	while (node instanceof WorkspaceSplit) {
 		const children = node.children;
 		if (!Array.isArray(children) || !children.length) return;
+		let child;
 		if (node.direction === axis) {
-			node = children[step > 0 ? 0 : children.length - 1];
+			child = children[step > 0 ? 0 : children.length - 1];
 		} else {
-			node = alignedChild(children, source, axis);
+			sourceRect ??= source.containerEl?.getBoundingClientRect?.();
+			child = alignedChild(children, sourceRect, axis);
 		}
+		if (child?.parent !== node) return;
+		node = child;
 	}
 	if (node instanceof WorkspaceTabs) return node;
 }
 
-function alignedChild(children, source, axis) {
+function alignedChild(children, rect, axis) {
 	const [start, size] = axis === 'horizontal' ? ['left', 'width'] : ['top', 'height'];
-	const rect = source.containerEl?.getBoundingClientRect?.();
 	if (!rect?.[size]) return children[0];
 	const center = rect[start] + rect[size] / 2;
 	let best = children[0];
 	let distance = Infinity;
 	for (const child of children) {
-		const box = child.containerEl?.getBoundingClientRect?.();
+		const box = child?.containerEl?.getBoundingClientRect?.();
 		if (!box?.[size]) continue;
 		const gap = Math.max(box[start] - center, center - box[start] - box[size], 0);
 		// Keep the topmost or leftmost child on ties.
+		if (gap === 0) return child;
 		if (gap < distance) {
 			best = child;
 			distance = gap;

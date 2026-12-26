@@ -214,6 +214,30 @@ test('up breaks a tie in favor of the leftmost group', () => {
 	assert.deepEqual(names(target), ['B', 'A']);
 });
 
+test('nested alignment measures the source once and stops at the first exact match', () => {
+	const from = positioned('A', 100, 200);
+	const target = positioned('B', 100, 100);
+	const nested = columns(positioned('C', 0, 100), target);
+	nested.containerEl = target.containerEl;
+	const later = positioned('D', 200, 100);
+	later.containerEl.getBoundingClientRect = () => assert.fail('already found a matching column');
+	let reads = 0;
+	const measure = from.containerEl.getBoundingClientRect;
+	from.containerEl.getBoundingClientRect = () => { reads++; return measure(); };
+	rows(columns(nested, later), from);
+	setup(from.children[0]).run('up');
+	assert.equal(reads, 1);
+	assert.deepEqual(names(target), ['B', 'A']);
+});
+
+test('a gap between columns selects the nearer edge, even with a hidden sibling', () => {
+	const from = positioned('A', 80, 100, 100);
+	const target = positioned('B', 140, 0);
+	rows(columns(positioned('C', 0, 0), positioned('D', 130, 0, 0), target), from);
+	setup(from.children[0]).run('up');
+	assert.deepEqual(names(target), ['B', 'A']);
+});
+
 test('does not cross the popout root to reach a different window', () => {
 	const from = tabs('A');
 	const popout = columns(from);
@@ -221,6 +245,30 @@ test('does not cross the popout root to reach a different window', () => {
 	rows(popout, tabs('B'));
 	setup(from.children[0]).run('down');
 	assert.deepEqual(names(from), ['A']);
+});
+
+test('a move within a popout resets sizing and focuses the original leaf before resizing', () => {
+	const from = tabs('A');
+	const to = tabs('B');
+	const popout = columns(from, to);
+	from.getContainer = () => popout;
+	rows(popout, tabs('C'));
+	const leaf = from.children[0];
+	const { workspace, run } = setup(leaf);
+	const events = [];
+	leaf.setDimension = size => {
+		assert.equal(leaf.parent, null);
+		assert.equal(size, null);
+		events.push('reset');
+	};
+	workspace.requestResize = () => {
+		assert.equal(workspace.focused, leaf);
+		assert.equal(to.selected, leaf);
+		events.push('resize');
+	};
+	run('right');
+	assert.deepEqual(events, ['reset', 'resize']);
+	assert.deepEqual(names(to), ['B', 'A']);
 });
 
 test('does not move a sidebar tab when no editor is available', () => {
@@ -234,10 +282,37 @@ test('does not move a sidebar tab when no editor is available', () => {
 });
 
 for (const [problem, simulate] of [
+	['missing getMostRecentLeaf', (from, ws) => { rows(from, tabs('C')); ws.getMostRecentLeaf = undefined; }],
+	['missing root lookup', from => { from.getRoot = undefined; }],
+	['missing setActiveLeaf', (from, ws) => { rows(from, tabs('C')); ws.setActiveLeaf = undefined; }],
+	['missing removeChild', from => { rows(from, tabs('C')); from.removeChild = undefined; }],
+	['a detached tab group', () => {}],
 	['missing splitLeaf', (from, ws) => { columns(from); ws.splitLeaf = undefined; }],
 	['missing insertChild', from => { rows(from, tabs('C')).children[1].insertChild = undefined; }],
 	['missing selectTab', from => { rows(from, tabs('C')).children[1].selectTab = undefined; }],
 	['stale parent', from => { rows(from, tabs('C')).children.shift(); }],
+	['a missing sibling inside the layout', from => { rows(from, tabs('C')).children[1] = null; }],
+	['a stale destination', from => {
+		const to = tabs('C');
+		rows(from, to);
+		rows(to);
+	}],
+	['a stale nested destination', from => {
+		const to = tabs('C');
+		rows(from, columns(to));
+		rows(to);
+	}],
+	['a disconnected window root', from => {
+		rows(from, tabs('C'));
+		from.getContainer = () => columns(tabs('D'));
+	}],
+	['a cyclic parent chain', from => {
+		const inner = columns(from);
+		const outer = columns(inner);
+		inner.children.push(outer);
+		outer.parent = inner;
+		from.getContainer = () => rows(tabs('C'));
+	}],
 ]) {
 	test('keeps the source intact on ' + problem, () => {
 		const from = tabs('A', 'B');
@@ -246,5 +321,6 @@ for (const [problem, simulate] of [
 		run('down');
 		assert.deepEqual(names(from), ['A', 'B']);
 		assert.equal(workspace.split, undefined);
+		assert.equal(workspace.focused, undefined);
 	});
 }

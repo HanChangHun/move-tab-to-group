@@ -30,15 +30,18 @@ function vault(data = null, writable = true) {
 		commands = [];
 		addCommand({ id }) { this.commands.push(id); }
 		register(fn) { this.cleanup = fn; }
-		async loadData() { return structuredClone(data); }
-		async saveData(value) { if (writable) data = structuredClone(value); }
+		async loadData() { this.record('read'); return structuredClone(data); }
+		async saveData(value) {
+			this.record('write');
+			if (writable) data = structuredClone(value);
+		}
 	}
 	const document = {
 		createDocumentFragment: element,
 		createElement: element,
 		createTextNode: textContent => ({ textContent }),
 	};
-	async function load({ enabled = true, version = manifest.version, ready = true } = {}) {
+	async function load({ enabled = true, version = manifest.version, ready = true, unloadAt } = {}) {
 		// Simulate a restart, retaining only the vault's saved data.
 		const pluginModule = {};
 		compileFunction(source, ['require', 'module', 'document'])(name => {
@@ -47,6 +50,11 @@ function vault(data = null, writable = true) {
 		}, pluginModule, document);
 		const plugin = new pluginModule.exports();
 		const pending = [];
+		const io = [];
+		plugin.record = operation => {
+			io.push(operation);
+			if (io.length === unloadAt) plugin.cleanup?.();
+		};
 		plugin.manifest = { ...manifest, version };
 		plugin.app = {
 			plugins: { enabledPlugins: new Set(enabled ? [manifest.id] : []) },
@@ -56,6 +64,7 @@ function vault(data = null, writable = true) {
 		assert.deepEqual(plugin.commands.sort(), ['down', 'left', 'right', 'up']);
 		await loading;
 		return {
+			io,
 			ready() { for (const fn of pending.splice(0)) fn(); },
 			unload() { plugin.cleanup?.(); },
 		};
@@ -115,6 +124,16 @@ test('a plugin unloaded during startup does not display a delayed notice', async
 	layout.ready();
 	assert.deepEqual(notices, []);
 });
+
+for (const [index, phase] of ['initial read', 'save', 'verification read'].entries()) {
+	test('unloading during the ' + phase + ' stops the announcement and further I/O', async () => {
+		const state = vault();
+		const layout = await state.load({ unloadAt: index + 1 });
+		assert.deepEqual(layout.io, ['read', 'write', 'read'].slice(0, index + 1));
+		assert.deepEqual(state.notices, []);
+		if (index === 0) assert.equal(state.data, null);
+	});
+}
 
 test('failed persistence does not cause repeated notices or block commands', async () => {
 	const { load, notices } = vault(null, false);
